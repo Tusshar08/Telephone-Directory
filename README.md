@@ -1,54 +1,66 @@
 # Telephone Directory using Hash Tables
 
-## Overview
+A command-driven telephone directory in Java, built on **9 hash tables** with **linear probing** for collision resolution. Each record holds a name, a 7-digit phone number and an address.
 
-This program creates a telephone directory using **9 hash tables** with **linear probing** for collision resolution. Each record stores a person's **name**, **phone number**, and **address**. The program reads commands from **input.txt** and writes the output to **output.txt**.
+> Assignment 1 for the *Advanced Data Structures & Algorithms Lab* (JCP7181), IIT Delhi.
 
----
-
-## Prerequisites
-
-* Java JDK 8 or later
-
----
-
-## Compilation
-
-Compile the Java source file:
+## Project structure
 
 ```
-javac Directory.java
+.
+├── src/
+│   └── Directory.java          # Hash-table directory and command interpreter
+├── examples/
+│   ├── basic/                  # Insert / delete / modify / print walkthrough
+│   │   ├── input.txt
+│   │   └── output.txt
+│   └── validation/             # Invalid phone numbers and failure messages
+│       ├── input.txt
+│       └── output.txt
+├── docs/
+│   └── design-choices.pdf      # Design choices and data structures
+└── README.md
 ```
 
----
+## Design
 
-## Running the Program
+- **Table selection:** the first digit of the phone number (1–9) picks one of the 9 tables.
+- **Hash function:** the remaining six digits modulo the table size (20 slots).
+- **Collisions:** linear probing, wrapping around the table.
+- **Deletion:** slots are marked `DELETED` (tombstones), so later searches keep probing past them and later insertions reuse them.
 
-Run the program using:
+See [`docs/design-choices.pdf`](docs/design-choices.pdf) for the full write-up.
 
+## Requirements
+
+- Java JDK 8 or later
+
+## Build and run
+
+```sh
+javac -d out src/Directory.java
+java -cp out Directory examples/basic/input.txt output.txt
 ```
-java Directory
-```
 
----
+Usage: `java Directory [inputFile] [outputFile]`. With no arguments the program reads `input.txt` and writes `output.txt` in the current directory.
 
-## Input File
+## Input format
 
-The program reads commands from `input.txt`.
-
-Supported commands are:
+One command per line:
 
 ```
 Insert <Name> <PhoneNumber> <Address>
 Delete <PhoneNumber>
-Modify <OldPhoneNumber> <NewAddress>
-Modify <OldPhoneNumber> <NewAddress> <NewPhoneNumber>
+Modify <PhoneNumber> <NewAddress>
+Modify <PhoneNumber> <NewAddress> <NewPhoneNumber>
 Print
 ```
 
+Fields are separated by single spaces, so use underscores inside names and addresses (for example `456_Oak_Street`).
+
 Example:
 
-``` 
+```
 Insert Bob 5482930 456_Oak_Street
 Insert Alice 5482362 452_Oak_Street
 Modify 5482362 452_Brown_Street
@@ -57,51 +69,22 @@ Delete 5482362
 Print
 ```
 
----
+## Output format
 
-## Output
-
-The program writes the return value of each command to `output.txt`.
-
-Successful operations produce:
+Each command writes one line, `Success` or `Failure: <reason>`. `Print` writes every slot of all 9 tables (`EMPTY`, `DELETED`, or the stored record).
 
 ```
 Success
+Success
+Failure: Record unavailable
 ```
 
-Failed operations produce:
+## Phone number validation
 
-```
-Failure: <reason>
-```
+A phone number is valid only if it:
 
-Example:
+- has exactly **7 characters**,
+- contains **only digits**, and
+- does **not start with 0**.
 
-```
-Success 
-Success 
-Failure: Phone number already exists 
-Success 
-Failure: Record not found
-```
-The **Print** command writes the current contents of all hash tables to the output file.
-
----
-
-## Phone Number Validation
-
-A valid phone number must:
-
-* Contain exactly **7 digits**
-* Contain only numeric characters
-* Begin with a digit between **1 and 9**
-
-Invalid phone numbers are rejected before any operation is performed.
-
----
-
-## Notes
-
-* Duplicate phone numbers are not allowed.
-* Deleted records are marked as **DELETED**, and those slots are reused during future insertions.
-* Linear probing is used for insertion, searching, deletion, and modification.
+Invalid numbers are rejected before any table is touched. The failure reason says which rule was broken, as shown in [`examples/validation`](examples/validation).

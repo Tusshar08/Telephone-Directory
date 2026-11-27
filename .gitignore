@@ -1,4 +1,16 @@
+# Build output
 *.class
-JCP7181_ADSA_A1.pdf
-input_output_file_format.pdf
-Design Choices and Data Structures.docx
+out/
+
+# Course material (not redistributable)
+.course/
+
+# Local scratch files
+/input.txt
+/output.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

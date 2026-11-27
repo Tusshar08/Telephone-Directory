@@ -208,8 +208,12 @@ public class Directory {
 
         Directory directory = new Directory();
 
-        Scanner sc = new Scanner(new File("input.txt"));
-        PrintWriter out = new PrintWriter("output.txt");
+        // Usage: java Directory [inputFile] [outputFile]  (defaults: input.txt, output.txt)
+        String inputPath = args.length > 0 ? args[0] : "input.txt";
+        String outputPath = args.length > 1 ? args[1] : "output.txt";
+
+        Scanner sc = new Scanner(new File(inputPath));
+        PrintWriter out = new PrintWriter(outputPath);
 
         while(sc.hasNextLine()) {
 
